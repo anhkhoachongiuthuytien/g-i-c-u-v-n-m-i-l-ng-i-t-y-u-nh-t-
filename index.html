@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi cậu, vẫn mãi là người tớ yêu nhất</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CẤU HÌNH CƠ BẢN --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: #111;
+            font-family: 'Patrick Hand', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* --- HÌNH NỀN --- */
+        .bg-layer {
+            position: fixed;
+            top: -5%; left: -5%;
+            width: 110%; height: 110%;
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        #bg-start {
+            /* Ảnh màn hình chờ ban đêm */
+            background-image: url('start.png'); 
+            filter: brightness(0.6);
+            opacity: 1; 
+        }
+
+        #bg-letter {
+            /* Ảnh mặc định là mùa xuân */
+            background-image: url('bg.png'); 
+            filter: brightness(0.6);
+            opacity: 0; 
+            /* Transition background-image để chuyển mùa mượt hơn */
+            transition: opacity 2.5s ease-in-out, background-image 3s ease-in-out; 
+            animation: breathe 10s ease-in-out infinite alternate;
+        }
+
+        /* --- PHONG BÌ THƯ --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #5dade2; 
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            z-index: 100;
+            cursor: pointer;
+            transition: transform 0.5s, background 2s ease; 
+        }
+
+        .envelope-wrapper:hover { transform: scale(1.05); }
+
+        .lid {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #3498db;
+            transform-origin: top;
+            z-index: 102;
+            transition: transform 0.8s ease-in-out, border-top-color 2s ease;
+        }
+
+        .letter-preview {
+            position: absolute;
+            top: 10px; left: 15px;
+            width: 270px; height: 180px;
+            background: white;
+            border-radius: 5px;
+            z-index: 101;
+            transition: transform 1s ease-in-out;
+        }
+
+        .pocket-left {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 100px 0 100px 150px;
+            border-color: transparent transparent transparent #85c1e9;
+            z-index: 103;
+            border-radius: 0 0 0 10px;
+            transition: border-color 2s ease;
+        }
+
+        .pocket-right {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 0 200px 150px;
+            border-color: transparent transparent #aed6f1 transparent;
+            z-index: 103;
+            border-radius: 0 0 10px 0;
+            transition: border-color 2s ease;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -150%);
+            font-size: 40px;
+            color: #d62828;
+            z-index: 104;
+            animation: beat 1.5s infinite;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: opacity 0.5s;
+        }
+        
+        .click-hint {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: #aed6f1;
+            font-size: 14px;
+            opacity: 0.8;
+            animation: fadeInOut 2s infinite;
+            transition: color 2s ease;
+        }
+
+        /* --- TRẠNG THÁI MỞ --- */
+        .envelope-wrapper.open { background: #f7a8b8; }
+        .envelope-wrapper.open .lid { transform: rotateX(180deg); z-index: 100; border-top-color: #ff8fa3; }
+        .envelope-wrapper.open .pocket-left { border-color: transparent transparent transparent #ff99ac; }
+        .envelope-wrapper.open .pocket-right { border-color: transparent transparent #ffb7b2 transparent; }
+        .envelope-wrapper.open .click-hint { color: #ffb7b2; }
+        .envelope-wrapper.open .letter-preview { transform: translateY(-120px); z-index: 102; }
+        .envelope-wrapper.open .heart-seal { opacity: 0; }
+
+        /* --- NỘI DUNG THƯ --- */
+        #main-content {
+            position: absolute;
+            width: 90%;
+            max-width: 700px;
+            height: 80vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            z-index: 200;
+            overflow-y: auto;
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in;
+        }
+
+        #main-content::-webkit-scrollbar { width: 5px; }
+        #main-content::-webkit-scrollbar-thumb { background: #ffb7b2; border-radius: 10px; }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #ffc2c2;
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+
+        #text-area {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            text-align: justify;
+            white-space: pre-wrap;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px; height: 18px;
+            background: #fff;
+            animation: blink 0.8s infinite;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 30px;
+            font-weight: bold;
+            color: #ffb7b2;
+            font-size: 1.4rem;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        /* --- MÀN HÌNH KẾT THÚC --- */
+        #final-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 300;
+            display: none;
+            opacity: 0;
+            transition: opacity 2s;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .final-text-1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #ddd;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+            max-width: 800px;
+            line-height: 1.4;
+            transform: translateY(20px);
+            animation: slideUp 2s forwards;
+        }
+        
+        .final-text-2 {
+             font-family: 'Dancing Script', cursive;
+             font-size: 2.2rem;
+             color: #ffb7b2;
+             text-shadow: 0 0 15px #ff8fa3;
+             max-width: 800px;
+             line-height: 1.4;
+             transform: translateY(20px);
+             animation: slideUp 2s forwards 1s;
+             opacity: 0;
+        }
+
+        /* --- HIỆU ỨNG HẠT (Particles) --- */
+        
+        /* Đom đóm */
+        .firefly {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #ffe100;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffe100, 0 0 20px #ffe100;
+            z-index: 50;
+            opacity: 0;
+            animation: floatFirefly 4s ease-in-out infinite alternate;
+        }
+
+        /* Hoa đào */
+        .petal {
+            position: absolute;
+            background: #ffc0cb;
+            border-radius: 100% 0 100% 0;
+            opacity: 0.8;
+            z-index: 50;
+            pointer-events: none;
+            animation: fall 8s linear forwards;
+        }
+
+        /* Tuyết */
+        .snow {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            z-index: 50;
+            pointer-events: none;
+            filter: blur(1px);
+            box-shadow: 0 0 5px white;
+            animation: fallSnow 6s linear forwards;
+        }
+
+        /* Lá vàng */
+        .leaf {
+            position: absolute;
+            width: 15px; height: 15px;
+            background: #e67e22; /* Cam mùa thu */
+            border-radius: 0 50% 0 50%;
+            opacity: 0.8;
+            z-index: 50;
+            pointer-events: none;
+            animation: fallLeaf 7s linear forwards;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes breathe { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+        @keyframes beat { 0%, 100% { transform: translate(-50%, -150%) scale(1); } 50% { transform: translate(-50%, -150%) scale(1.2); } }
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+
+        @keyframes fall {
+            0% { top: -10%; transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { top: 110%; transform: translateX(50px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fallSnow {
+            0% { top: -10%; transform: translateX(0); opacity: 1; }
+            25% { transform: translateX(20px); }
+            50% { transform: translateX(-20px); }
+            75% { transform: translateX(20px); }
+            100% { top: 110%; transform: translateX(0); opacity: 0; }
+        }
+
+        @keyframes fallLeaf {
+            0% { top: -10%; transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { top: 110%; transform: translateX(-50px) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes floatFirefly {
+            0% { opacity: 0; transform: translateY(0) scale(1); }
+            50% { opacity: 1; transform: translateY(-20px) scale(1.5); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1); }
+        }
+        
+        @media (max-width: 600px) {
+            .final-text-1 { font-size: 1.3rem; }
+            .final-text-2 { font-size: 1.6rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="bg-start" class="bg-layer"></div>
+    <div id="bg-letter" class="bg-layer"></div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+        <div class="lid"></div>
+        <div class="letter-preview"></div>
+        <div class="pocket-left"></div>
+        <div class="pocket-right"></div>
+        <div class="heart-seal">❤</div>
+        <div class="click-hint">(Chạm vào trái tim để mở)</div>
+    </div>
+
+    <div id="main-content">
+        <h1>Gửi cậu, vẫn mãi là người tớ yêu nhất</h1>
+        <div id="text-area"></div><span class="cursor"></span>
+        <div class="signature" id="signature">
+            <br>
+            Yêu em nhất!<br>
+            Khoa Anh - chồng em ❤️
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <div class="final-text-1">
+            "Sau cơn mưa này, có thể sẽ có nhiều cơn mưa tới, cũng có thể là chuỗi khô hạn kéo dài, chẳng ai mà biết trước được. Sau cái nắm tay này chúng tôi sẽ ra sao ngay chính chúng tôi cũng không hề biết..."
+        </div>
+        <div class="final-text-2">
+            "...Nhưng vào lúc này, tình cảm mà chúng tôi trao đi đã được người kia nhận lại. Tình cảm này là mảnh ký ức trong trẻo trên bầu trời mùa hạ, làm trái tim vương vấn mãi không quên."
+        </div>
+    </div>
+
+    <script>
+        const fullText = `Ngày 15/2/2026, Cho tình yêu hay hờn dỗi và khóc nhè của tôi, bằng tất cả tình yêu và nỗi đau.
+
+Xin chào yêu dấu của tớ! Chắc cũng thấm thoát hơn một năm từ lần cuối tớ viết thư cho cậu, biết bao lần cậu hẹn thư mà tớ không viết được cho cậu, lại cho tớ xin lỗi cậu nhiều nhá. Lần này có hơi đặc biệt một chút, tớ nghĩ là tớ sẽ làm khác đi một chút. Tớ là sinh viên trường top một nhóm ngành công nghệ thông tin ở Việt Nam mà =)), nên nay tớ viết thư thể hiện trình độ cho yêu xem luôn.
+
+Mình đi với nhau cũng được kha khá năm rồi, có thể là đẻ luôn được rồi ý, số chuyện mình đã kể cho nhau nghe không còn là một hai thứ có thể đếm trên đầu ngón tay được. Các thư trước mình kể cho nhau nghe về gia đình, kể cho nhau về cảm xúc lần đầu, kể rằng mình yêu nhau như thế nào mình đều đã rõ với nhau rồi nhá. Ờm thì tớ nghĩ tớ sẽ viết cho cậu, nhưng tớ chẳng biết là tớ đang viết cái gì nữa, thôi thì tớ tâm sự với cậu một chút trước thềm năm mới. Tớ không thích nói chuyện phiếm à về những vấn đề sâu sắc tớ lại muốn nói với cậu thật nhiều vì cảm giác như cậu luôn sẵn sàng lắng nghe tớ. Cũng chuẩn bị giao thừa rồi, lại đây mình ôm nhau ấm xong nói chuyện cho nhau nghe nhá! Tớ đã bảo tớ muốn đón tết cùng cậu mà.
+
+Xin lỗi vì đã không phải là lí tưởng của cậu! Thời gian vừa rồi chúng mình mâu thuẫn khá nhiều, tồn tại hết vấn đề này đến vấn đề khác mà bản thân tớ cũng khó khắc phục được, cuộc sống tớ nhiều chuyện xong tớ cũng đem những chuyện ấy đến với cậu làm cho chúng mình trở nên căng thẳng nhiều hôm, tớ chỉ biết xin lỗi và sau này sẽ cố gắng bù cho cậu thôi. Tất nhiên tớ cũng sẽ cố gắng để sửa cho cậu nhá. Xin lỗi xin lỗi rất nhiều, cũng cảm ơn cậu vì đã ở bên tớ vào những giai đoạn tớ không được dịu dàng như này, cậu không vì sự thoải mái của bản thân mà bỏ tớ đi mất, tình yêu của cậu với tớ thế là tớ cảm nhận được hết rồi.
+
+Đừng tự ti về những câu chuyện mà em kể cho tớ nhá, tớ lớn rồi, tuổi thơ của cậu tớ thấy đáng thương, thấy thiệt thòi nhiều cho cậu. Nhưng mà không phải lo, ở chỗ tớ không có ai đánh giá mấy cái chuyện đấy cả, có trách thì họ sẽ trách người gây ra vấn đề, cậu chỉ là hệ quả của những câu chuyện của người lớn vì chính bản thân cậu không có lỗi gì hết nên sẽ chẳng ai trách cậu cả. Sau này nếu như cậu làm vợ của tớ ai đả động gì đến việc đấy tớ đấm cho một trận, các bác các chú ở chỗ tớ cũng thoải mái lắm nên yêu không phải lo. Đừng đem sai lầm của bố mẹ ra để tự ti, bây giờ mình có cuộc sống hạnh phúc rồi mình cũng cực kì mạnh mẽ, quá khứ không đánh chết được cậu thì đừng muộn phiền vì những lời người ta đã chẳng thể nói lại được nữa nhá. Cứ kể hết những câu chuyện của cậu cho tớ nghe, có vui thì mình vui cùng, có buồn thì mình cũng sẽ có một chỗ dựa ở bên. Mình là người thân của nhau mà!
+
+Đừng nghi ngờ tình yêu của tớ nhá! Có những lúc tớ hâm hâm, tớ không bình thường với cậu nhưng không được khi nào quá một ngày đâu, tớ chỉ là muốn cậu chú ý tớ cũng như là làm mình làm mẩy một ti ti, những lúc như thế cậu đừng chấp tớ nhá. Xin lỗi vì những lần nóng giận mà làm cậu tổn thương, sang năm mới này rồi, tớ hứa sẽ cố gắng thật là dịu dàng, nhẹ nhàng với cậu hơn. Tớ vẫn luôn yêu cậu như ngày đầu tiên, nhưng mà bây giờ tớ xấu tính hơn tớ cho cậu thấy nhiều mặt tối rồi nhưng mà là thế đấy, tớ thấy là tớ chả có cách nào thể hiện bằng lời nói cho cậu yên tâm được nên là mỗi lần cậu thấy không như vậy tớ sẽ phóng xe qua nhà cậu ôm một cái nhá.
+
+Tớ thích ngủ với cậu lắm, đi đâu làm gì mệt đến mấy tớ chỉ muốn về với cậu, ngủ với cậu là tớ không muốn dậy, tớ chỉ muốn ở trong chăn với cậu mãi thôi. Không phải tớ không còn thể hiện tình cảm với cậu nữa, tớ vẫn có mà một cái ôm hơn vạn lời nói, mỗi lần tớ quấn lấy cậu là tình yêu của tớ đấy, dai dẳng và âm ỉ cuốn lấy cậu như vậy đấy, có thể là nó sẽ không bùng nổ hay mặn nồng như xưa, nhưng mà tớ vẫn yêu cậu rất nhiều, tớ không thiếu cậu được. Tớ cũng thấy là mình không phải kiểu người hợp yêu xa, xa nhau một tí thôi là bắt đầu có chuyện, nên là ra tết tớ qua em nhiều dẫn đi ăn chô bi bi nhá.
+
+Sang năm mới, tớ chúc cho em xinh gái hơn, mình cũng phải học hành giỏi giang sau này con nó mới noi gương được nên cố gắng nhá. Phải ăn uống đầy đủ, giữ gìn sức khỏe cho tốt để mà còn đi chơi thật nhiều. Lại thêm một năm nữa cùng với cậu, à không tớ muốn phải là nhiều năm nữa cơ, nên là mình không được buông nhau ra đâu. Tớ chỉ muốn nói là yêu cậu rất nhiều, và tớ muốn sau này cậu là vợ tớ. Cho dù mình có làm nhau đau, tớ mong là mình sẽ thông cảm được cho nhau, cùng nhau sửa đổi và cùng nhau vượt qua, yêu cả những khiếm khuyết của đối phương. Vì tớ muốn đi cùng cậu đường dài, vì cậu là người thân, người nhà của tớ nên tớ không khi nào muốn xa cậu hết, trước đây, bây giờ hay sau này, cậu vẫn mãi là người tớ yêu nhất!
+
+Đi chơi tết ăn uống cẩn thận, uống nước ngọt hạn chế, đi đứng phải an toàn rồi cố gắng tận hưởng lên nhớ.`;
+
+        const speed = 40; 
+        let i = 0;
+        const envelope = document.getElementById('envelope');
+        const mainContent = document.getElementById('main-content');
+        const textArea = document.getElementById('text-area');
+        const music = document.getElementById('bg-music');
+        const finalScreen = document.getElementById('final-screen');
+        
+        const bgStart = document.getElementById('bg-start');
+        const bgLetter = document.getElementById('bg-letter');
+
+        let particleInterval; // Biến lưu interval hiện tại
+        let fireflyInterval;
+        let isWinter = false; // Đánh dấu đã chuyển sang đông chưa
+
+        // --- HÀM KHỞI TẠO ĐOM ĐÓM BAN ĐẦU ---
+        function initFireflies() {
+            fireflyInterval = setInterval(() => {
+                const f = document.createElement('div');
+                f.classList.add('firefly');
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.top = Math.random() * 100 + 'vh';
+                f.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 5000);
+            }, 200);
+        }
+
+        // Chạy đom đóm ngay khi tải trang
+        initFireflies();
+
+        function openEnvelope() {
+            envelope.classList.add('open');
+            bgStart.style.opacity = '0'; 
+            bgLetter.style.opacity = '1'; 
+
+            // Dừng đom đóm
+            clearInterval(fireflyInterval);
+            // Xóa hết đom đóm còn sót
+            document.querySelectorAll('.firefly').forEach(el => el.remove());
+
+            music.play().catch(e => console.log("Cần tương tác"));
+            music.volume = 0.5;
+
+            setTimeout(() => {
+                envelope.style.opacity = '0';
+                envelope.style.display = 'none'; 
+                
+                mainContent.style.display = 'block';
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    typeWriter(); 
+                }, 100);
+            }, 1200);
+
+            // Bắt đầu MÙA XUÂN: Hoa đào rơi dày
+            particleInterval = setInterval(createPetal, 100); 
+        }
+
+        function typeWriter() {
+            // Kiểm tra điểm giữa văn bản để chuyển MÙA ĐÔNG
+            if (!isWinter && i > fullText.length / 2) {
+                isWinter = true;
+                changeToWinter();
+            }
+
+            if (i < fullText.length) {
+                if (fullText.charAt(i) === '\n') {
+                    textArea.innerHTML += "<br>";
+                } else {
+                    textArea.innerHTML += fullText.charAt(i);
+                }
+                i++;
+                mainContent.scrollTop = mainContent.scrollHeight;
+                setTimeout(typeWriter, speed);
+            } else {
+                document.querySelector('.cursor').style.display = 'none';
+                document.getElementById('signature').style.opacity = '1';
+                setTimeout(showFinalMessage, 6000);
+            }
+        }
+
+        function changeToWinter() {
+            // Đổi ảnh nền sang Winter
+            // Bạn hãy thay 'winter.png' bằng tên ảnh thực tế của bạn
+            bgLetter.style.backgroundImage = "url('winter.png')"; 
+            
+            // Dừng hoa đào
+            clearInterval(particleInterval);
+            // Xóa hoa đào cũ (tuỳ chọn, để rơi hết tự nhiên thì không cần dòng dưới)
+            // document.querySelectorAll('.petal').forEach(el => el.remove());
+
+            // Bắt đầu tuyết rơi
+            particleInterval = setInterval(createSnow, 50);
+        }
+
+        function showFinalMessage() {
+            mainContent.style.transition = "opacity 2s";
+            mainContent.style.opacity = "0";
+            
+            // Chuyển sang MÙA THU
+            setTimeout(() => {
+                // Đổi nền sang Autumn
+                // Bạn hãy thay 'autumn.png' bằng tên ảnh thực tế của bạn
+                bgLetter.style.backgroundImage = "url('autumn.png')"; 
+
+                // Dừng tuyết
+                clearInterval(particleInterval);
+
+                // Bắt đầu lá vàng rơi
+                particleInterval = setInterval(createLeaf, 150);
+
+                mainContent.style.display = "none";
+                finalScreen.style.display = "flex";
+                setTimeout(() => {
+                    finalScreen.style.opacity = "1";
+                }, 100);
+            }, 2000);
+        }
+
+        /* --- CÁC HÀM TẠO HIỆU ỨNG --- */
+
+        function createPetal() { // Hoa đào
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            const size = Math.random() * 10 + 5 + 'px';
+            petal.style.width = size;
+            petal.style.height = size;
+            petal.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 3 + 4 + 's';
+            petal.style.animationDuration = duration;
+            document.body.appendChild(petal);
+            setTimeout(() => { petal.remove(); }, 8000);
+        }
+
+        function createSnow() { // Tuyết
+            const snow = document.createElement('div');
+            snow.classList.add('snow');
+            const size = Math.random() * 5 + 2 + 'px';
+            snow.style.width = size;
+            snow.style.height = size;
+            snow.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 3 + 3 + 's'; // Tuyết rơi nhanh hơn chút hoặc lơ lửng
+            snow.style.animationDuration = duration;
+            document.body.appendChild(snow);
+            setTimeout(() => { snow.remove(); }, 6000);
+        }
+
+        function createLeaf() { // Lá vàng
+            const leaf = document.createElement('div');
+            leaf.classList.add('leaf');
+            const size = Math.random() * 15 + 10 + 'px';
+            leaf.style.width = size;
+            leaf.style.height = size;
+            // Màu sắc ngẫu nhiên từ vàng đến đỏ cam
+            const colors = ['#e67e22', '#f1c40f', '#d35400', '#e74c3c'];
+            leaf.style.background = colors[Math.floor(Math.random() * colors.length)];
+            
+            leaf.style.left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 3 + 5 + 's';
+            leaf.style.animationDuration = duration;
+            document.body.appendChild(leaf);
+            setTimeout(() => { leaf.remove(); }, 8000);
+        }
+    </script>
+</body>
+</html>
